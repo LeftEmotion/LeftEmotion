@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="692" height="284" viewBox="0 0 692 284" role="img" aria-labelledby="activity-title activity-description">
   <title id="activity-title">Codex Token Activity - last six months</title>
-  <desc id="activity-description">Activity from Jun 3, 2026 - Dec 2, 2026 (JST). Each square represents one day; darker green means more activity in light mode, brighter green in dark mode.</desc>
+  <desc id="activity-description">Activity from Jun 4, 2026 - Dec 3, 2026 (JST). Each square represents one day; darker green means more activity in light mode, brighter green in dark mode.</desc>
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
     .summary { fill: #1f2328; font-size: 16px; font-weight: 600; }
@@ -19,7 +19,6 @@
   <text x="20" y="116" class="label">Mon</text>
   <text x="20" y="162" class="label">Wed</text>
   <text x="20" y="208" class="label">Fri</text>
-  <rect class="day" data-date="2026-06-03" x="52" y="149" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-06-03: No activity</title></rect>
   <rect class="day" data-date="2026-06-04" x="52" y="172" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-06-04: No activity</title></rect>
   <rect class="day" data-date="2026-06-05" x="52" y="195" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-06-05: No activity</title></rect>
   <rect class="day" data-date="2026-06-06" x="52" y="218" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-06-06: No activity</title></rect>
@@ -202,7 +201,8 @@
   <rect class="day" data-date="2026-11-30" x="650" y="103" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-11-30: No activity</title></rect>
   <rect class="day" data-date="2026-12-01" x="650" y="126" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-12-01: No activity</title></rect>
   <rect class="day" data-date="2026-12-02" x="650" y="149" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-12-02: No activity</title></rect>
-  <text x="24" y="262" class="footer">Jun 3, 2026 - Dec 2, 2026 / JST</text>
+  <rect class="day" data-date="2026-12-03" x="650" y="172" width="18" height="18" rx="3" fill="#eff2f5"><title>2026-12-03: No activity</title></rect>
+  <text x="24" y="262" class="footer">Jun 4, 2026 - Dec 3, 2026 / JST</text>
   <text x="539" y="262" text-anchor="end" class="footer">Less</text>
   <rect x="549" y="251" width="13" height="13" rx="2" class="day" fill="#eff2f5"/>
   <rect x="566" y="251" width="13" height="13" rx="2" class="day" fill="#9be9a8"/>
