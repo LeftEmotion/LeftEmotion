@@ -4,15 +4,16 @@ Master's degree, Waseda University, Japan
 
 A Nintendo game nerd who sometimes codes.
 
-## Codex Token Activity
+<!-- CODEX-BADGE:START -->
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-badge-dark.svg"><img width="324" alt="Codex · 39 active days in six months · Toggle calendar" src="assets/codex-badge.svg"></picture></summary>
 
 <!-- CODEX-TOKEN-ACTIVITY:START -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/codex-token-activity-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/codex-token-activity.svg">
-  <img alt="Codex token activity over the last six months" src="assets/codex-token-activity.svg">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-token-activity-dark.svg"><img width="480" alt="Monthly token activity by day, Japan time" src="assets/codex-token-activity.svg"></picture>
 <!-- CODEX-TOKEN-ACTIVITY:END -->
+
+</details>
+<!-- CODEX-BADGE:END -->
 <!--
 **LeftEmotion/LeftEmotion** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
 
