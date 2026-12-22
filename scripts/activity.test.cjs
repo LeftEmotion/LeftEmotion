@@ -34,10 +34,12 @@ test('six rolling months, leap year, chart bounds and privacy',()=>{
     assert.ok(c.days.every(d=>d.col<=27 && d.row<=6 && d.dom<=31));
     for (const mode of ['light','dark']) for(const detail of [false,true]){
       const svg=render(c,mode,detail);
+      assert.match(svg,/<title id="t">ChatGPT Activity \| /);
+      assert.match(svg,/Chat, Codex and Work, including estimates/);
       assert.doesNotMatch(svg,/data-tokens|[0-9][0-9,.]*\s+tokens|<script|href="(?!data:image\/png;base64,)/i);
       const icon=fs.readFileSync(path.join(__dirname,'../assets/codex-icon.png')).toString('base64');
-      assert.equal(svg.includes('data:image/png;base64,'+icon),!detail);
-      assert.ok(svg.length < (detail?14000:8500+icon.length));
+      assert.ok(svg.includes('data:image/png;base64,'+icon));
+      assert.ok(svg.length < (detail?14000:8500)+icon.length);
     }
   }
 });
@@ -49,7 +51,9 @@ test('monthly counts, consecutive days, both themes and legacy README migration'
   const old='Intro\n## Codex Token Activity\n\n<!-- CODEX-TOKEN-ACTIVITY:START -->\nold\n<!-- CODEX-TOKEN-ACTIVITY:END -->\nBio';
   const next=readme(old,c);
   assert.ok(next.startsWith('Intro\n<!-- CODEX-BADGE:START -->') && next.endsWith('Bio'));
-  assert.match(next,/<summary>.*codex-badge-dark\.svg.*3 active days.*<\/summary>/);
+  assert.doesNotMatch(next,/<details|<summary/);
+  assert.match(next,/ChatGPT Activity · 3 active days in six months · Chat, Codex and Work in Japan time, including estimates/);
+  assert.match(next,/codex-token-activity-dark\.svg[\s\S]*width="100%"[\s\S]*3 active days/);
   assert.equal(readme(next,c),next);
   assert.equal(readme(next.replace(/<!-- CODEX-TOKEN-ACTIVITY:START -->[\s\S]*?<!-- CODEX-TOKEN-ACTIVITY:END -->/,old),c),next);
   assert.throws(()=>readme('foreign document',c));

@@ -7,7 +7,8 @@ const iso=ms=>new Date(ms).toISOString().slice(0,10);
 const today=()=>iso(Date.now()+9*3600000);
 const SVG_SCHEMAS=[
   {colors:themes.light.colors,grid:DETAIL_GRID},
-  {colors:['#e5ecf2','#a8dcff','#4eb6ff','#128afa','#0a4c96'],grid:DETAIL_GRID},
+  {colors:themes.light.colors,grid:{x0:70,dx:17,y0:82,dy:24}},
+  {colors:['#e5ecf2','#a8dcff','#4eb6ff','#128afa','#0a4c96'],grid:{x0:70,dx:17,y0:82,dy:24}},
   {colors:['#dfebf2','#a1e5da','#48c4af','#119787','#00675f'],grid:{x0:70,dx:17,y0:73,dy:23}}
 ];
 function parseDaily(json,now=today()){
@@ -42,21 +43,26 @@ function priorSnapshot(svg){
   const to=iso(Date.parse(match[1]+' 00:00:00 GMT'));
   const previous=calendar(to,{});
   const paths=[...svg.matchAll(/<path fill="(#[a-f0-9]+)" d="(M\d+ \d+h14v14h-14z[^"]*)"/g)];
-  const schema=SVG_SCHEMAS.find(s=>paths.length&&paths.every(p=>s.colors.includes(p[1])));
-  if(!schema)throw Error('Unexpected cell color.');
-  const {x0,dx,y0,dy}=schema.grid;
-  const recorded=new Set(),levels={};
-  for(const path of paths){
-    const level=schema.colors.indexOf(path[1]);
-    if(!level)continue;
-    for(const [,x,y] of path[2].matchAll(/M(\d+) (\d+)h14v14h-14z/g)){
-      const day=previous.days.find(d=>d.dom===(+x-x0)/dx+1&&d.index===(+y-y0)/dy);
-      if(day){recorded.add(day.date);levels[day.date]=level;}
-    }
-  }
+  if(!paths.length||!SVG_SCHEMAS.some(s=>paths.every(p=>s.colors.includes(p[1]))))throw Error('Unexpected cell color.');
   const count=svg.match(/ \| (\d+) active day/);
-  if(!count||+count[1]!==recorded.size) throw Error('Unexpected calendar cells.');
-  return {to,recorded,levels};
+  for(const schema of SVG_SCHEMAS){
+    if(!paths.every(p=>schema.colors.includes(p[1])))continue;
+    const {x0,dx,y0,dy}=schema.grid;
+    const recorded=new Set(),levels={};
+    let allMapped=true;
+    for(const path of paths){
+      const level=schema.colors.indexOf(path[1]);
+      if(!level)continue;
+      for(const [,x,y] of path[2].matchAll(/M(\d+) (\d+)h14v14h-14z/g)){
+        const day=previous.days.find(d=>d.dom===(+x-x0)/dx+1&&d.index===(+y-y0)/dy);
+        if(!day){allMapped=false;break;}
+        recorded.add(day.date);levels[day.date]=level;
+      }
+      if(!allMapped)break;
+    }
+    if(allMapped&&count&&+count[1]===recorded.size)return {to,recorded,levels};
+  }
+  throw Error('Unexpected calendar cells.');
 }
 function generateDaily(repo,days,now=today(),verify=false){
   if(!fs.lstatSync(path.join(repo,'assets')).isDirectory())throw Error('Expected assets directory.');

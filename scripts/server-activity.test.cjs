@@ -46,3 +46,29 @@ test('recovers history from legacy teal v1 SVG and upgrades cleanly via baseline
   assert.deepEqual(priorSnapshot(fs.readFileSync(path.join(dir,'assets/codex-token-activity.svg'),'utf8')).levels,snap.levels);
   assert.equal(generateDaily(dir,null,now),'unchanged');
 });
+test('sequential three-day updates across single-day months and year boundaries keep whale animation valid',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'activity-rolling-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(dir,'assets'));
+  // Start with a single active day, then roll forward across Dec -> Jan updates
+  let daily={'2026-12-01':5000};
+  const init=outputs(fromDaily(daily,'2026-12-12'),'<!-- CODEX-BADGE:START -->old<!-- CODEX-BADGE:END -->');
+  for(const [k,v] of Object.entries(init))fs.writeFileSync(path.join(dir,k),v);
+  assert.equal(priorSnapshot(init['assets/codex-token-activity.svg']).recorded.size,1);
+
+  for(const [day,tokens,clock] of [
+    ['2026-12-15',12000,'2026-12-15'],
+    ['2026-12-22',35000,'2026-12-22'],
+    ['2026-12-31',9000,'2026-12-31'],
+    ['2027-01-03',48000,'2027-01-03']
+  ]){
+    daily={...daily,[day]:tokens};
+    assert.equal(generateDaily(dir,daily,clock),'changed');
+    const svg=fs.readFileSync(path.join(dir,'assets/codex-token-activity.svg'),'utf8');
+    const snap=priorSnapshot(svg);
+    assert.equal(snap.to,day);
+    assert.equal(snap.recorded.size,Object.keys(daily).length);
+    assert.match(svg,/@keyframes wmove\{/);
+    assert.doesNotMatch(svg,/NaN|undefined/);
+  }
+});
