@@ -42,7 +42,7 @@ function render(chart,theme,detail=false){
   const range=label(start)+' – '+label(end);
   const title='Codex token activity | '+active+' active '+(active===1?'day':'days');
   const parts=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="t d">',
-    '<title id="t">'+title+'</title><desc id="d">'+range+' (JST). One square per day. Teal indicates relative activity, gray means no recorded usage.</desc>',
+    '<title id="t">'+title+'</title><desc id="d">'+range+' (JST). One square per day. Teal indicates relative activity, gray means usage is unknown.</desc>',
     '<rect x=".5" y=".5" rx="12" width="759" height="'+(h-1)+'" fill="'+bg+'" stroke="'+edge+'"/>',
     '<g font-family="Segoe UI,Arial,sans-serif">'];
   const text=(x,y,s,size,fill=ink,weight=400,anchor='start')=>parts.push(
@@ -75,13 +75,15 @@ function render(chart,theme,detail=false){
       text(21,y(i)+12,name,14,ink,600);
       box(622,y(i)+4,80,6,colors[0],3);
       if(count) box(622,y(i)+4,Math.max(3,Math.round(count/31*80)),6,accent,3);
-      text(737,y(i)+12,count,14,count?ink:sub,600,'end');
+      text(737,y(i)+12,count||'–',14,count?ink:sub,600,'end');
     });
     for(const d of days)cells[d.level]+='M'+x(d.dom)+' '+y(d.index)+'h14v14h-14z';
     line('M21 '+(h-43)+'h718');
     text(21,h-16,active+' of '+days.length+' days active',14,ink,600);
-    text(563,h-16,'Less',13,sub,500,'end');
-    colors.forEach((c,i)=>box(575+i*22,h-29,15,15,c,2));
+    box(285,h-29,15,15,colors[0]);
+    text(308,h-16,'Unknown',13,sub,500);
+    text(585,h-16,'Less',13,sub,500,'end');
+    colors.slice(1).forEach((c,i)=>box(597+i*22,h-29,15,15,c,2));
     text(693,h-16,'More',13,sub,500);
   }
   cells.forEach((p,i)=>{if(p)parts.push('<path fill="'+colors[i]+'" d="'+p+'"/>');});
@@ -91,7 +93,7 @@ function readme(old,chart) {
   const picture=(name,alt,width)=>'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/'+name+'-dark.svg"><img align="middle" width="'+width+'" alt="'+alt+'" src="assets/'+name+'.svg"></picture>';
   const block=['<!-- CODEX-BADGE:START -->','<details>',
     '<summary>'+picture('codex-badge','Codex · '+chart.active+' active '+(chart.active===1?'day':'days')+' in six months · Toggle calendar','95%')+'</summary>',
-    '','<!-- CODEX-TOKEN-ACTIVITY:START -->',picture('codex-token-activity','Monthly token activity by day, Japan time','100%'),'<!-- CODEX-TOKEN-ACTIVITY:END -->','','</details>','<!-- CODEX-BADGE:END -->'].join('\n');
+    '','<!-- CODEX-TOKEN-ACTIVITY:START -->',picture('codex-token-activity','Monthly token activity by day, Japan time. Gray indicates unknown usage','100%'),'<!-- CODEX-TOKEN-ACTIVITY:END -->','','</details>','<!-- CODEX-BADGE:END -->'].join('\n');
   const pattern=old.includes('<!-- CODEX-BADGE:START -->') ? /<!-- CODEX-BADGE:START -->[\s\S]*?<!-- CODEX-BADGE:END -->/g : /(?:## Codex Token Activity\r?\n\s*)?<!-- CODEX-TOKEN-ACTIVITY:START -->[\s\S]*?<!-- CODEX-TOKEN-ACTIVITY:END -->/g;
   if(old.match(pattern)?.length!==1) throw Error('Expected one activity section. README unchanged.');
   return old.replace(pattern,block).replace(/\r\n/g,'\n');
