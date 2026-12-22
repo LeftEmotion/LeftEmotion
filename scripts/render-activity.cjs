@@ -2,6 +2,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const {readActivity} = require('./read-activity.cjs');
 
+// Original Codex app artwork, embedded locally so each SVG is self-contained on GitHub.
+const codexIcon = fs.readFileSync(path.join(__dirname,'../assets/codex-icon.png')).toString('base64');
 const iso = d => d.toISOString().slice(0,10);
 const month = d => d.toLocaleString('en-US',{timeZone:'UTC',month:'short'});
 const label = d => month(d)+' '+d.getUTCDate()+', '+d.getUTCFullYear();
@@ -36,32 +38,30 @@ const themes = {
 function render(chart,theme,detail=false){
   const {bg,edge,ink,sub,accent,colors}=themes[theme];
   const {days,months,start,end,active,longest}=chart;
-  const w=detail?480:324,h=detail?112+months.length*17:68;
+  const w=detail?480:340,h=detail?112+months.length*17:72;
   const title='Codex token activity | '+active+' active '+(active===1?'day':'days');
   const range=label(start)+' – '+label(end);
-  const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="t d">',
+  const parts=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="t d">',
     '<title id="t">'+title+'</title><desc id="d">'+range+' (JST). Each square is a day. Teal indicates activity, gray means no recorded usage.</desc>',
-    '<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1ac5ac"/><stop offset="1" stop-color="#08677b"/></linearGradient></defs>',
     '<rect x=".5" y=".5" rx="13" width="'+(w-1)+'" height="'+(h-1)+'" fill="'+bg+'" stroke="'+edge+'"/>',
     '<g font-family="Segoe UI,Arial,sans-serif">'];
   const text=(x,y,s,size,fill=ink,weight=400,anchor='start')=>parts.push(
     '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+s+'</text>');
   const box=(x,y,size,level,r)=>'<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" rx="'+r+'" fill="'+colors[level]+'"/>';
   if(!detail){
-    parts.push('<g transform="translate(13 17)"><rect width="34" height="34" rx="10" fill="url(#a)"/>'+
-      '<path d="M8.5 11l6 6-6 6M17 23h8" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
-      '<path d="M24 5l1.4 4.3L30 11l-4.6 1.5L24 17l-1.6-4.5L18 11l4.4-1.7Z" fill="#bfffee"/></g>');
-    text(57,30,'Codex',16,ink,700);
-    text(111,29,'6M',10,accent,700);
-    text(57,48,active+' active '+(active===1?'day':'days'),12,sub);
-    const x0=310-(days.at(-1).col*6+5);
+    parts.push('<image x="10" y="15" width="42" height="42" xlink:href="data:image/png;base64,'+codexIcon+'"/>');
+    text(60,33,'Codex',17,ink,700);
+    parts.push('<rect x="117" y="19" width="26" height="16" rx="5" fill="'+accent+'" fill-opacity=".10"/>');
+    text(130,30.5,'6M',10,accent,700,'middle');
+    text(60,51,active+' active '+(active===1?'day':'days'),12,sub);
+    const x0=325-(days.at(-1).col*6+5);
     // Compact paths keep the collapsed SVG small, one per intensity.
     const dots=colors.map(()=>'');
-    for(const d of days) dots[d.level]+='M'+(x0+d.col*6)+' '+(14+d.row*6)+'h4.5v4.5h-4.5z';
+    for(const d of days) dots[d.level]+='M'+(x0+d.col*6)+' '+(16+d.row*6)+'h4.5v4.5h-4.5z';
     dots.forEach((p,i)=>{ if(p)parts.push('<path fill="'+colors[i]+'" d="'+p+'"/>'); });
   } else {
-    text(16,26,'Token activity',15,ink,700);
-    text(463,26,range+'  /  JST',12,sub,400,'end');
+    text(16,26,'Codex activity',15,ink,700);
+    text(463,26,range+' · JST',12,sub,400,'end');
     const x=n=>57+(n-1)*12, y=i=>58+i*17;
     for(const n of [1,5,10,15,20,25,31]) text(x(n)+5,48,n,10,sub,400,'middle');
     text(463,48,'Days',10,sub,500,'end');
@@ -82,7 +82,7 @@ function render(chart,theme,detail=false){
 function readme(old,chart) {
   const picture=(name,alt,width)=>'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/'+name+'-dark.svg"><img width="'+width+'" alt="'+alt+'" src="assets/'+name+'.svg"></picture>';
   const block=['<!-- CODEX-BADGE:START -->','<details>',
-    '<summary>'+picture('codex-badge','Codex · '+chart.active+' active '+(chart.active===1?'day':'days')+' in six months · Toggle calendar',324)+'</summary>',
+    '<summary>'+picture('codex-badge','Codex · '+chart.active+' active '+(chart.active===1?'day':'days')+' in six months · Toggle calendar',340)+'</summary>',
     '','<!-- CODEX-TOKEN-ACTIVITY:START -->',picture('codex-token-activity','Monthly token activity by day, Japan time',480),'<!-- CODEX-TOKEN-ACTIVITY:END -->','','</details>','<!-- CODEX-BADGE:END -->'].join('\n');
   const pattern=old.includes('<!-- CODEX-BADGE:START -->') ? /<!-- CODEX-BADGE:START -->[\s\S]*?<!-- CODEX-BADGE:END -->/g : /(?:## Codex Token Activity\r?\n\s*)?<!-- CODEX-TOKEN-ACTIVITY:START -->[\s\S]*?<!-- CODEX-TOKEN-ACTIVITY:END -->/g;
   if(old.match(pattern)?.length!==1) throw Error('Expected one activity section. README unchanged.');

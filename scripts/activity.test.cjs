@@ -34,8 +34,10 @@ test('six rolling months, leap year, chart bounds and privacy',()=>{
     assert.ok(c.days.every(d=>d.col<=27 && d.row<=6 && d.dom<=31));
     for (const mode of ['light','dark']) for(const detail of [false,true]){
       const svg=render(c,mode,detail);
-      assert.doesNotMatch(svg,/data-tokens|[0-9][0-9,.]*\s+tokens|<script|href=/i);
-      assert.ok(svg.length < (detail?18000:6000));
+      assert.doesNotMatch(svg,/data-tokens|[0-9][0-9,.]*\s+tokens|<script|href="(?!data:image\/png;base64,)/i);
+      const icon=fs.readFileSync(path.join(__dirname,'../assets/codex-icon.png')).toString('base64');
+      assert.equal(svg.includes('data:image/png;base64,'+icon),!detail);
+      assert.ok(svg.length < (detail?18000:6000+icon.length));
     }
   }
 });
