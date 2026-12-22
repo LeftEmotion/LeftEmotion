@@ -30,60 +30,68 @@ function calendar(to,levels) {
   return {days,months:[...months.values()],start,end,active,longest};
 }
 const themes = {
-  light:{bg:'#ffffff',edge:'#d4dee5',ink:'#192c40',sub:'#50667a',accent:'#00766c',
-    colors:['#e7edf2','#a1e5da','#48c4af','#119787','#00675f']},
-  dark:{bg:'#111923',edge:'#334357',ink:'#f2f7fd',sub:'#aabdcf',accent:'#60e3ca',
-    colors:['#253344','#155752','#148878','#25bda3','#6bf0d1']}
+  light:{bg:'#f6fbff',edge:'#d2e6f5',ink:'#153654',sub:'#496780',accent:'#0086d6',tint:'#e1f3ff',
+    colors:['#dfebf2','#a1e5da','#48c4af','#119787','#00675f']},
+  dark:{bg:'#112238',edge:'#304967',ink:'#eff8ff',sub:'#a9c2dc',accent:'#65d2ff',tint:'#1a3855',
+    colors:['#263e56','#155752','#148878','#25bda3','#6bf0d1']}
 };
 function render(chart,theme,detail=false){
-  const {bg,edge,ink,sub,accent,colors}=themes[theme];
+  const {bg,edge,ink,sub,accent,tint,colors}=themes[theme];
   const {days,months,start,end,active,longest}=chart;
-  const w=detail?480:340,h=detail?112+months.length*17:72;
-  const title='Codex token activity | '+active+' active '+(active===1?'day':'days');
+  const w=760,h=detail?121+months.length*23:112;
   const range=label(start)+' – '+label(end);
+  const title='Codex token activity | '+active+' active '+(active===1?'day':'days');
   const parts=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="t d">',
-    '<title id="t">'+title+'</title><desc id="d">'+range+' (JST). Each square is a day. Teal indicates activity, gray means no recorded usage.</desc>',
-    '<rect x=".5" y=".5" rx="13" width="'+(w-1)+'" height="'+(h-1)+'" fill="'+bg+'" stroke="'+edge+'"/>',
+    '<title id="t">'+title+'</title><desc id="d">'+range+' (JST). One square per day. Teal indicates relative activity, gray means no recorded usage.</desc>',
+    '<rect x=".5" y=".5" rx="12" width="759" height="'+(h-1)+'" fill="'+bg+'" stroke="'+edge+'"/>',
     '<g font-family="Segoe UI,Arial,sans-serif">'];
   const text=(x,y,s,size,fill=ink,weight=400,anchor='start')=>parts.push(
     '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+s+'</text>');
-  const box=(x,y,size,level,r)=>'<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" rx="'+r+'" fill="'+colors[level]+'"/>';
+  const line=d=>parts.push('<path d="'+d+'" fill="none" stroke="'+edge+'"/>');
+  const box=(x,y,w,h,color,r=2)=>parts.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'"/>');
+  const cells=colors.map(()=>'');
   if(!detail){
-    parts.push('<image x="10" y="15" width="42" height="42" xlink:href="data:image/png;base64,'+codexIcon+'"/>');
-    text(60,33,'Codex',17,ink,700);
-    parts.push('<rect x="117" y="19" width="26" height="16" rx="5" fill="'+accent+'" fill-opacity=".10"/>');
-    text(130,30.5,'6M',10,accent,700,'middle');
-    text(60,51,active+' active '+(active===1?'day':'days'),12,sub);
-    const x0=325-(days.at(-1).col*6+5);
-    // Compact paths keep the collapsed SVG small, one per intensity.
-    const dots=colors.map(()=>'');
-    for(const d of days) dots[d.level]+='M'+(x0+d.col*6)+' '+(16+d.row*6)+'h4.5v4.5h-4.5z';
-    dots.forEach((p,i)=>{ if(p)parts.push('<path fill="'+colors[i]+'" d="'+p+'"/>'); });
+    parts.push('<path fill="'+tint+'" d="M12 1H118L52 111H12Q1 111 1 100V12Q1 1 12 1Z"/>',
+      '<path fill="'+accent+'" d="M18 1h42l-4 5H14zm46 0h6l-4 5h-6z"/>',
+      '<image x="18" y="29" width="54" height="54" xlink:href="data:image/png;base64,'+codexIcon+'"/>');
+    text(83,53,'Codex',25,ink,700);
+    text(84,76,'6 months',15,sub,500);
+    line('M196 26v60');
+    text(220,57,active,34,ink,700);
+    text(220,79,active===1?'Active day':'Active days',14,sub,500);
+    text(328,57,longest,34,ink,700);
+    text(longest>99?392:longest>9?371:350,56,longest===1?'day':'days',13,accent,600);
+    text(328,79,'Best streak',14,sub,500);
+    const x0=735-(days.at(-1).col*10+8);
+    for(const d of days)cells[d.level]+='M'+(x0+d.col*10)+' '+(22+d.row*10)+'h8v8h-8z';
   } else {
-    text(16,26,'Codex activity',15,ink,700);
-    text(463,26,range+' · JST',12,sub,400,'end');
-    const x=n=>57+(n-1)*12, y=i=>58+i*17;
-    for(const n of [1,5,10,15,20,25,31]) text(x(n)+5,48,n,10,sub,400,'middle');
-    text(463,48,'Days',10,sub,500,'end');
+    parts.push('<path fill="'+accent+'" d="M25 18h5l-5 17h-5zm9 0h2l-5 17h-2z"/>');
+    text(45,34,'Daily activity',19,ink,700);
+    text(738,33,range+' · JST',14,sub,500,'end');
+    const x=n=>70+(n-1)*17, y=i=>73+i*23;
+    for(const n of [1,5,10,15,20,25,31])text(x(n)+7,61,n,12,sub,500,'middle');
+    text(737,61,'Active days',12,sub,600,'end');
     months.forEach(({name,count},i)=>{
-      text(16,y(i)+9,name,11,sub,500);
-      text(463,y(i)+9,count,12,count?accent:sub,600,'end');
+      text(21,y(i)+12,name,14,ink,600);
+      box(622,y(i)+4,80,6,colors[0],3);
+      if(count) box(622,y(i)+4,Math.max(3,Math.round(count/31*80)),6,accent,3);
+      text(737,y(i)+12,count,14,count?ink:sub,600,'end');
     });
-    for(const d of days) parts.push(box(x(d.dom),y(d.index),10,d.level,2));
-    parts.push('<path d="M16 '+(h-41)+'h448" stroke="'+edge+'"/>');
-    text(16,h-16,'Longest streak',12,sub);
-    text(109,h-16,longest+' '+(longest===1?'day':'days'),12,ink,600);
-    text(340,h-16,'Less',11,sub,400,'end');
-    colors.forEach((_,i)=>parts.push(box(348+i*14,h-25,10,i,2)));
-    text(424,h-16,'More',11,sub);
+    for(const d of days)cells[d.level]+='M'+x(d.dom)+' '+y(d.index)+'h14v14h-14z';
+    line('M21 '+(h-43)+'h718');
+    text(21,h-16,active+' of '+days.length+' days active',14,ink,600);
+    text(563,h-16,'Less',13,sub,500,'end');
+    colors.forEach((c,i)=>box(575+i*22,h-29,15,15,c,2));
+    text(693,h-16,'More',13,sub,500);
   }
+  cells.forEach((p,i)=>{if(p)parts.push('<path fill="'+colors[i]+'" d="'+p+'"/>');});
   return parts.join('')+'</g></svg>\n';
 }
 function readme(old,chart) {
-  const picture=(name,alt,width)=>'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/'+name+'-dark.svg"><img width="'+width+'" alt="'+alt+'" src="assets/'+name+'.svg"></picture>';
+  const picture=(name,alt,width)=>'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/'+name+'-dark.svg"><img align="middle" width="'+width+'" alt="'+alt+'" src="assets/'+name+'.svg"></picture>';
   const block=['<!-- CODEX-BADGE:START -->','<details>',
-    '<summary>'+picture('codex-badge','Codex · '+chart.active+' active '+(chart.active===1?'day':'days')+' in six months · Toggle calendar',340)+'</summary>',
-    '','<!-- CODEX-TOKEN-ACTIVITY:START -->',picture('codex-token-activity','Monthly token activity by day, Japan time',480),'<!-- CODEX-TOKEN-ACTIVITY:END -->','','</details>','<!-- CODEX-BADGE:END -->'].join('\n');
+    '<summary>'+picture('codex-badge','Codex · '+chart.active+' active '+(chart.active===1?'day':'days')+' in six months · Toggle calendar','95%')+'</summary>',
+    '','<!-- CODEX-TOKEN-ACTIVITY:START -->',picture('codex-token-activity','Monthly token activity by day, Japan time','100%'),'<!-- CODEX-TOKEN-ACTIVITY:END -->','','</details>','<!-- CODEX-BADGE:END -->'].join('\n');
   const pattern=old.includes('<!-- CODEX-BADGE:START -->') ? /<!-- CODEX-BADGE:START -->[\s\S]*?<!-- CODEX-BADGE:END -->/g : /(?:## Codex Token Activity\r?\n\s*)?<!-- CODEX-TOKEN-ACTIVITY:START -->[\s\S]*?<!-- CODEX-TOKEN-ACTIVITY:END -->/g;
   if(old.match(pattern)?.length!==1) throw Error('Expected one activity section. README unchanged.');
   return old.replace(pattern,block).replace(/\r\n/g,'\n');

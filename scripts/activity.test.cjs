@@ -37,7 +37,7 @@ test('six rolling months, leap year, chart bounds and privacy',()=>{
       assert.doesNotMatch(svg,/data-tokens|[0-9][0-9,.]*\s+tokens|<script|href="(?!data:image\/png;base64,)/i);
       const icon=fs.readFileSync(path.join(__dirname,'../assets/codex-icon.png')).toString('base64');
       assert.equal(svg.includes('data:image/png;base64,'+icon),!detail);
-      assert.ok(svg.length < (detail?18000:6000+icon.length));
+      assert.ok(svg.length < (detail?14000:8500+icon.length));
     }
   }
 });
@@ -53,4 +53,19 @@ test('monthly counts, consecutive days, both themes and legacy README migration'
   assert.equal(readme(next,c),next);
   assert.equal(readme(next.replace(/<!-- CODEX-TOKEN-ACTIVITY:START -->[\s\S]*?<!-- CODEX-TOKEN-ACTIVITY:END -->/,old),c),next);
   assert.throws(()=>readme('foreign document',c));
+});
+
+test('both cards show every day once, including 28-column ranges',()=>{
+  for(const end of ['2026-12-12','2026-08-31','2024-02-29','2025-12-31']){
+    const days=calendar(end,{}).days;
+    const all=calendar(end,Object.fromEntries(days.map(d=>[d.date,4])));
+    for(const detail of [false,true]){
+      const svg=render(all,'dark',detail);
+      const squares=[...svg.matchAll(/M(\d+) (\d+)h(8|14)v\3h-\3z/g)];
+      assert.equal(squares.length,days.length);
+      assert.equal(new Set(squares.map(m=>m[0])).size,days.length);
+      assert.ok(squares.every(([,x,y])=>detail?+x>=70&&+x<=580&&+y>=73:+x>=450&&+x<=727&&+y<=82));
+      assert.ok(svg.includes('JST'));
+    }
+  }
 });
