@@ -26,3 +26,23 @@ test('rebuild without totals, unknown dates, no silent loss and no raw counts',t
   assert.equal(generateDaily(dir,{...sample,[now]:4},now),'changed');
   assert.equal(generateDaily(dir,{...sample,[now]:4},now),'unchanged');
 });
+test('recovers history from legacy teal v1 SVG and upgrades cleanly via baseline',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'activity-legacy-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(dir,'assets'));
+  const legacySvg='<svg><title id="t">Codex token activity | 2 active days</title>'
+    +'<desc id="d">Jun 13, 2026 – Dec 12, 2026 (JST).</desc>'
+    +'<path fill="#dfebf2" d="M70 73h14v14h-14z"/>'
+    +'<path fill="#48c4af" d="M223 165h14v14h-14z"/>'
+    +'<path fill="#00675f" d="M257 188h14v14h-14z"/></svg>';
+  const snap=priorSnapshot(legacySvg);
+  assert.equal(snap.to,'2026-12-12');
+  assert.deepEqual(snap.levels,{'2026-10-10':2,'2026-11-12':4});
+  fs.writeFileSync(path.join(dir,'README.md'),'<!-- CODEX-BADGE:START -->old<!-- CODEX-BADGE:END -->');
+  for(const f of ['codex-badge.svg','codex-badge-dark.svg','codex-token-activity-dark.svg'])
+    fs.writeFileSync(path.join(dir,'assets',f),'old');
+  fs.writeFileSync(path.join(dir,'assets/codex-token-activity.svg'),legacySvg);
+  assert.equal(generateDaily(dir,null,now),'changed');
+  assert.deepEqual(priorSnapshot(fs.readFileSync(path.join(dir,'assets/codex-token-activity.svg'),'utf8')).levels,snap.levels);
+  assert.equal(generateDaily(dir,null,now),'unchanged');
+});

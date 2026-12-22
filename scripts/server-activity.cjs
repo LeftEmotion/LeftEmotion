@@ -2,9 +2,14 @@
 // Run from the profile checkout. Daily totals stay in a private directory outside Git.
 const fs=require('node:fs');
 const path=require('node:path');
-const {interval,calendar,readme,render}=require('./render-activity.cjs');
+const {interval,calendar,readme,render,themes,DETAIL_GRID}=require('./render-activity.cjs');
 const iso=ms=>new Date(ms).toISOString().slice(0,10);
 const today=()=>iso(Date.now()+9*3600000);
+const SVG_SCHEMAS=[
+  {colors:themes.light.colors,grid:DETAIL_GRID},
+  {colors:['#e5ecf2','#a8dcff','#4eb6ff','#128afa','#0a4c96'],grid:DETAIL_GRID},
+  {colors:['#dfebf2','#a1e5da','#48c4af','#119787','#00675f'],grid:{x0:70,dx:17,y0:73,dy:23}}
+];
 function parseDaily(json,now=today()){
   if(Buffer.byteLength(json)>8192)throw Error('Unexpected snapshot size.');
   const days=JSON.parse(json);
@@ -36,13 +41,16 @@ function priorSnapshot(svg){
   if(!match)throw Error('Unexpected calendar metadata.');
   const to=iso(Date.parse(match[1]+' 00:00:00 GMT'));
   const previous=calendar(to,{});
+  const paths=[...svg.matchAll(/<path fill="(#[a-f0-9]+)" d="(M\d+ \d+h14v14h-14z[^"]*)"/g)];
+  const schema=SVG_SCHEMAS.find(s=>paths.length&&paths.every(p=>s.colors.includes(p[1])));
+  if(!schema)throw Error('Unexpected cell color.');
+  const {x0,dx,y0,dy}=schema.grid;
   const recorded=new Set(),levels={};
-  for(const path of svg.matchAll(/<path fill="(#[a-f0-9]+)" d="(M\d+ \d+h14v14h-14z[^"]*)"/g)){
-    const level=['#dfebf2','#a1e5da','#48c4af','#119787','#00675f'].indexOf(path[1]);
-    if(level<0)throw Error('Unexpected cell color.');
+  for(const path of paths){
+    const level=schema.colors.indexOf(path[1]);
     if(!level)continue;
     for(const [,x,y] of path[2].matchAll(/M(\d+) (\d+)h14v14h-14z/g)){
-      const day=previous.days.find(d=>d.dom===(+x-70)/17+1&&d.index===(+y-73)/23);
+      const day=previous.days.find(d=>d.dom===(+x-x0)/dx+1&&d.index===(+y-y0)/dy);
       if(day){recorded.add(day.date);levels[day.date]=level;}
     }
   }

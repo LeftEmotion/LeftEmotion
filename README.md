@@ -1,13 +1,13 @@
 <a href="https://yutsingleen.com/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/archive-night.webp">
-    <img width="100%" src="assets/archive-day.webp" alt="LeftEmotion — A Nintendo game nerd who sometimes codes. Visit yutsingleen.com">
+    <img width="100%" src="assets/archive-day.webp" alt="YuTsingLeen — A Nintendo game nerd who sometimes codes. Visit yutsingleen.com">
   </picture>
 </a>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/education-dark.svg">
-  <img width="100%" src="assets/education.svg" alt="Waseda University · Master’s student in Japan. Jilin University · Bachelor’s degree in China.">
+  <img width="100%" src="assets/education.svg" alt="Waseda University · Master’s in Japan. Jilin University · Bachelor’s in China. Languages: CN / JP / EN.">
 </picture>
 
 <!-- CODEX-BADGE:START -->
