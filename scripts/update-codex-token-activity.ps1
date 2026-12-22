@@ -6,6 +6,10 @@ param(
     [switch]$Scheduled
 )
 $ErrorActionPreference = 'Stop'
+if (($Scheduled -or $Push) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'server-activity.cjs'))) {
+    Write-Host 'Server-managed profile. Legacy scheduled publishing is disabled.'
+    exit 0
+}
 $RepoRoot = (Resolve-Path $RepoRoot).Path
 $generated = @('README.md','assets/codex-badge.svg','assets/codex-badge-dark.svg',
                'assets/codex-token-activity.svg','assets/codex-token-activity-dark.svg')

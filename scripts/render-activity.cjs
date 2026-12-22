@@ -111,4 +111,13 @@ async function generate(repo,root,to=iso(new Date(Date.now()+9*3600000))){
   console.log('JST '+to+': '+chart.active+' active days. Latest local event: '+data.latest+'.');
 }
 module.exports={interval,calendar,generate,readme,render};
-if(require.main===module) generate(...process.argv.slice(2)).catch(err=>{console.error(err.message);process.exitCode=1;});
+if(require.main===module) {
+  // A legacy scheduled updater can pull this version halfway through its own run.
+  const target=process.argv[2];
+  if(target && fs.realpathSync(target)===fs.realpathSync(path.join(__dirname,'..')) &&
+     fs.existsSync(path.join(__dirname,'server-activity.cjs'))) {
+    console.log('Server-managed profile. Local checkout left unchanged.');
+  } else {
+    generate(...process.argv.slice(2)).catch(err=>{console.error(err.message);process.exitCode=1;});
+  }
+}
