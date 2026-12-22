@@ -41,9 +41,9 @@ function render(chart,theme,detail=false){
   const {days,months,start,end,active,longest}=chart;
   const w=760,h=detail?136+months.length*DETAIL_GRID.dy:112;
   const range=label(start)+' – '+label(end);
-  const title='Codex token activity | '+active+' active '+(active===1?'day':'days');
+  const title='ChatGPT Activity | '+active+' active '+(active===1?'day':'days');
   const parts=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="t d">',
-    '<title id="t">'+title+'</title><desc id="d">'+range+' (JST). One square per day. Blue indicates relative activity, gray means usage is unknown.</desc>',
+    '<title id="t">'+title+'</title><desc id="d">'+range+' (JST). Blue shows relative activity across Chat, Codex and Work, including estimates. Gray means unknown.</desc>',
     '<rect x=".5" y=".5" rx="12" width="759" height="'+(h-1)+'" fill="'+bg+'" stroke="'+edge+'"/>',
     '<g font-family="Segoe UI,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif">'];
   const text=(x,y,s,size,fill=ink,weight=400,anchor='start')=>parts.push(
@@ -56,10 +56,9 @@ function render(chart,theme,detail=false){
       '<path fill="'+accent+'" d="M18 1h42l-4 4H14zm46 0h7l-4 4h-7z"/>',
       '<path d="M106 1L74 111" fill="none" stroke="'+edge+'" opacity=".8"/>',
       '<image x="21" y="29" width="54" height="54" xlink:href="data:image/png;base64,'+codexIcon+'"/>');
-    text(107,48,'Codex',24,ink,700);
-    text(107,69,'6 months · JST',13.5,sub,500);
-    text(107,91,'Daily log',12,accent,600);
-    parts.push('<path d="M162 85.5l3.5 3.8 3.5-3.8" fill="none" stroke="'+accent+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>');
+    text(104,40,'ChatGPT',22,ink,700);
+    text(104,63,'Activity',20,accent,700);
+    text(104,86,'6 months · JST',12.5,sub,500);
     line('M224 20l-14 72');
     text(238,55,active,32,ink,700);
     text(238,76,active===1?'Active day':'Active days',13.5,sub,500);
@@ -74,7 +73,7 @@ function render(chart,theme,detail=false){
   } else {
     parts.push('<path fill="'+tint+'" d="M505 1h243Q759 1 759 12v38H485Z" opacity=".65"/>',
       '<path fill="'+accent+'" d="M22 18h5l-5 17h-5zm9 0h2.5l-5 17H26z"/>');
-    text(42,33,'Daily activity',19,ink,700);
+    text(42,33,'ChatGPT Activity',19,ink,700);
     text(738,32,range+' · JST',13.5,sub,500,'end');
     line('M20 50h720','.85');
     const x=n=>DETAIL_GRID.x0+(n-1)*DETAIL_GRID.dx, y=i=>DETAIL_GRID.y0+i*DETAIL_GRID.dy;
@@ -92,6 +91,7 @@ function render(chart,theme,detail=false){
     for(const d of days)cells[d.level]+='M'+x(d.dom)+' '+y(d.index)+'h14v14h-14z';
     line('M20 '+(h-46)+'h720','.85');
     parts.push('<text x="22" y="'+(h-17)+'" font-size="13.5" fill="'+sub+'" font-weight="500"><tspan fill="'+ink+'" font-weight="700">'+active+'</tspan> of '+days.length+' days active</text>');
+    text(202,h-17,'Chat + Codex + Work · Includes estimates',12,sub,500);
     box(482,h-29,14,14,colors[0],2.5);
     text(502,h-17,'Unknown',12.5,sub,500);
     line('M570 '+(h-28)+'v12','.85');
@@ -105,8 +105,8 @@ function render(chart,theme,detail=false){
 function readme(old,chart) {
   const picture=(name,alt,width)=>'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/'+name+'-dark.svg"><img align="middle" width="'+width+'" alt="'+alt+'" src="assets/'+name+'.svg"></picture>';
   const block=['<!-- CODEX-BADGE:START -->','<details>',
-    '<summary>'+picture('codex-badge','Codex · '+chart.active+' active '+(chart.active===1?'day':'days')+' in six months · Toggle calendar','95%')+'</summary>',
-    '','<!-- CODEX-TOKEN-ACTIVITY:START -->',picture('codex-token-activity','Monthly token activity by day, Japan time. Gray indicates unknown usage','100%'),'<!-- CODEX-TOKEN-ACTIVITY:END -->','','</details>','<!-- CODEX-BADGE:END -->'].join('\n');
+    '<summary>'+picture('codex-badge','ChatGPT Activity · '+chart.active+' active '+(chart.active===1?'day':'days')+' in six months · Toggle calendar','95%')+'</summary>',
+    '','<!-- CODEX-TOKEN-ACTIVITY:START -->',picture('codex-token-activity','Chat, Codex and Work activity in Japan time, including estimates. Gray indicates unknown usage','100%'),'<!-- CODEX-TOKEN-ACTIVITY:END -->','','</details>','<!-- CODEX-BADGE:END -->'].join('\n');
   const pattern=old.includes('<!-- CODEX-BADGE:START -->') ? /<!-- CODEX-BADGE:START -->[\s\S]*?<!-- CODEX-BADGE:END -->/g : /(?:## Codex Token Activity\r?\n\s*)?<!-- CODEX-TOKEN-ACTIVITY:START -->[\s\S]*?<!-- CODEX-TOKEN-ACTIVITY:END -->/g;
   if(old.match(pattern)?.length!==1) throw Error('Expected one activity section. README unchanged.');
   return old.replace(pattern,block).replace(/\r\n/g,'\n');

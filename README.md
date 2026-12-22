@@ -12,10 +12,10 @@
 
 <!-- CODEX-BADGE:START -->
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-badge-dark.svg"><img align="middle" width="95%" alt="Codex · 39 active days in six months · Toggle calendar" src="assets/codex-badge.svg"></picture></summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-badge-dark.svg"><img align="middle" width="95%" alt="ChatGPT Activity · 124 active days in six months · Toggle calendar" src="assets/codex-badge.svg"></picture></summary>
 
 <!-- CODEX-TOKEN-ACTIVITY:START -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-token-activity-dark.svg"><img align="middle" width="100%" alt="Monthly token activity by day, Japan time. Gray indicates unknown usage" src="assets/codex-token-activity.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-token-activity-dark.svg"><img align="middle" width="100%" alt="Chat, Codex and Work activity in Japan time, including estimates. Gray indicates unknown usage" src="assets/codex-token-activity.svg"></picture>
 <!-- CODEX-TOKEN-ACTIVITY:END -->
 
 </details>
