@@ -12,7 +12,7 @@
 
 <!-- CODEX-BADGE:START -->
 <!-- CODEX-TOKEN-ACTIVITY:START -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-token-activity-dark.svg"><img width="100%" alt="ChatGPT Activity · 124 active days in six months · Chat, Codex and Work in Japan time, including estimates. Gray indicates unknown usage" src="assets/codex-token-activity.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/codex-token-activity-dark.svg"><img width="100%" alt="ChatGPT Activity · 126 active days in six months · Chat, Codex and Work in Japan time, including estimates. Gray indicates unknown usage" src="assets/codex-token-activity.svg"></picture>
 <!-- CODEX-TOKEN-ACTIVITY:END -->
 <!-- CODEX-BADGE:END -->
 
